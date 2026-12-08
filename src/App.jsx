@@ -547,6 +547,59 @@ function FooterSocialMark({ name }) {
   return <span className="site-footer-social-mark" role="img" aria-label={name} title={name}><svg viewBox="0 0 24 24" aria-hidden="true">{icons[name]}</svg></span>;
 }
 
+const serviceStatusLabels = {
+  operational: "Tutti i servizi operativi",
+  degraded: "Servizi parzialmente degradati",
+  downtime: "Disservizio in corso",
+  maintenance: "Manutenzione in corso",
+};
+
+function ServiceStatusBadge() {
+  const [state, setState] = useState("unknown");
+  useEffect(() => {
+    let active = true;
+    let controller;
+    let pending = false;
+    async function refresh() {
+      if (document.hidden || pending) return;
+      pending = true;
+      controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("https://status.getresella.it/index.json", {
+          signal: controller.signal, credentials: "omit", cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Status unavailable");
+        const payload = await response.json();
+        const nextState = payload?.data?.attributes?.aggregate_state;
+        if (active) setState(Object.hasOwn(serviceStatusLabels, nextState) ? nextState : "unknown");
+      } catch {
+        if (active) setState("unknown");
+      } finally {
+        clearTimeout(timeout);
+        pending = false;
+      }
+    }
+    refresh();
+    const interval = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      controller?.abort();
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  return (
+    <a className="site-footer-status-badge" data-state={state}
+      href="https://status.getresella.it" target="_blank" rel="noopener noreferrer"
+      title="Stato dei servizi Resella · si apre in una nuova scheda">
+      <span className="site-footer-status-dot" aria-hidden="true" />
+      {serviceStatusLabels[state] || "Stato dei servizi"}
+    </a>
+  );
+}
+
 function Footer() {
   const year = new Date().getFullYear();
   const isHomePage = window.location.pathname === "/";
@@ -628,14 +681,7 @@ function Footer() {
               <a href="https://resella.meeda.it/cookie.html">Cookie</a>
               <a href="https://resella.meeda.it/ai-policy.html">Policy AI</a>
             </nav>
-            <iframe className="site-footer-status-badge"
-              src="https://status.getresella.it/badge?theme=light"
-              title="Stato attuale dei servizi Resella"
-              width="250"
-              height="30"
-              loading="lazy"
-              referrerPolicy="no-referrer"
-            />
+            <ServiceStatusBadge />
           </div>
         </div>
         <img className="site-footer-watermark" src={brandWordmark} alt="" aria-hidden="true" />

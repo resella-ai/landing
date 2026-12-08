@@ -1181,7 +1181,14 @@ main {
 }
 .site-footer-bottom nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 26px; }
 .site-footer-bottom nav a { text-decoration: underline; text-underline-offset: 4px; }
-.site-footer-status-badge { display: block; flex: 0 0 250px; max-width: 100%; border: 0; border-radius: 999px; color-scheme: normal; }
+.site-footer-status-badge { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; color: #727986; font-size: 11px; line-height: 16px; text-decoration: none; }
+.site-footer-status-badge:hover { color: var(--violet); }
+.site-footer-status-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: #8b8b9b; }
+.site-footer-status-badge[data-state="operational"] .site-footer-status-dot { background: #20b88a; }
+.site-footer-status-badge[data-state="degraded"] .site-footer-status-dot { background: #e6a23c; }
+.site-footer-status-badge[data-state="downtime"] .site-footer-status-dot { background: #ef6464; }
+.site-footer-status-badge[data-state="maintenance"] .site-footer-status-dot { background: #8b7ee8; }
+
 .site-footer-watermark {
   position: absolute;
   z-index: -1;
