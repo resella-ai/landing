@@ -604,7 +604,6 @@ function Footer() {
                 { label: "Informazioni legali", href: "https://resella.meeda.it/legal.html" },
                 { label: "Policy AI", href: "https://resella.meeda.it/ai-policy.html" },
                 { label: "Supporto", href: "mailto:app.resella.ai@gmail.com" },
-                { label: "Stato dei servizi", href: "https://status.getresella.it", external: true },
                 { label: "Trustpilot", href: "https://www.trustpilot.com/review/resella.meeda.it", external: true },
               ]}
             />
@@ -629,6 +628,17 @@ function Footer() {
               <a href="https://resella.meeda.it/cookie.html">Cookie</a>
               <a href="https://resella.meeda.it/ai-policy.html">Policy AI</a>
             </nav>
+          </div>
+          <div className="site-footer-status">
+            <a href="https://status.getresella.it" target="_blank" rel="noopener noreferrer">Stato dei servizi</a>
+            <iframe
+              src="https://status.getresella.it/badge?theme=light"
+              title="Stato attuale dei servizi Resella"
+              width="250"
+              height="30"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
           </div>
         </div>
         <img className="site-footer-watermark" src={brandWordmark} alt="" aria-hidden="true" />

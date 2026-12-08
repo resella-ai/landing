@@ -1180,6 +1180,10 @@ main {
 }
 .site-footer-bottom nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 26px; }
 .site-footer-bottom nav a { text-decoration: underline; text-underline-offset: 4px; }
+.site-footer-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #e8e9ef; }
+.site-footer-status > a { color: #727986; font-size: 14px; text-underline-offset: 4px; }
+.site-footer-status > a:hover { color: var(--violet); }
+.site-footer-status iframe { display: block; flex: 0 0 250px; max-width: 100%; border: 0; border-radius: 999px; color-scheme: normal; }
 .site-footer-watermark {
   position: absolute;
   z-index: -1;
