@@ -628,10 +628,7 @@ function Footer() {
               <a href="https://resella.meeda.it/cookie.html">Cookie</a>
               <a href="https://resella.meeda.it/ai-policy.html">Policy AI</a>
             </nav>
-          </div>
-          <div className="site-footer-status">
-            <a href="https://status.getresella.it" target="_blank" rel="noopener noreferrer">Stato dei servizi</a>
-            <iframe
+            <iframe className="site-footer-status-badge"
               src="https://status.getresella.it/badge?theme=light"
               title="Stato attuale dei servizi Resella"
               width="250"
