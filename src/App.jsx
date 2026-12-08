@@ -604,6 +604,7 @@ function Footer() {
                 { label: "Informazioni legali", href: "https://resella.meeda.it/legal.html" },
                 { label: "Policy AI", href: "https://resella.meeda.it/ai-policy.html" },
                 { label: "Supporto", href: "mailto:app.resella.ai@gmail.com" },
+                { label: "Stato dei servizi", href: "https://status.getresella.it", external: true },
                 { label: "Trustpilot", href: "https://www.trustpilot.com/review/resella.meeda.it", external: true },
               ]}
             />
