@@ -1,3 +1,4 @@
+import HeroOpening from "./OpeningLab.jsx";
 import { useState, useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -101,7 +102,7 @@ function useSmoothScroll() {
 /** Reveals each section once and animates its heading copy with a word split. */
 function useScrollReveal() {
   useEffect(() => {
-    const els = [...document.querySelectorAll(".reveal")];
+    const els = [...document.querySelectorAll(".reveal, .site-footer-main, .about-resella section, .seo-landing-box p")];
     if (!els.length) return undefined;
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -758,6 +759,7 @@ function AboutResellaPage() {
     <Header />
     <main id="contenuto">
       <Hero />
+      <HeroOpening />
       <div className="hero-panel" aria-hidden="true"><video src="/hero-loop.mp4" autoPlay muted loop playsInline preload="auto" tabIndex={-1} /></div>
       <ProblemSection />
       <Markets />
