@@ -17,4 +17,16 @@ Per generare la build di produzione:
 npm run build
 ```
 
+## Guide e test SEO
+
+I contenuti delle guide sono in `src/guides.js`. Le chiavi sono i percorsi senza barre iniziali e finali. Per aggiungere una guida, collega una coppia di immagini della galleria, inserisci l’URL nella sitemap e aggiungi un link dal sito.
+
+In sviluppo Vite serve `guide.html`. La build genera un documento HTML per ogni percorso, completo di contenuto, canonical, dati strutturati e anteprima social. Verifica la versione di produzione con questi comandi in sequenza.
+
+```powershell
+npm run build
+npm run check:seo
+npm run preview
+```
+
 Il codice dell'app si trova in `src/`; gli asset serviti direttamente sono in `public/` e quelli importati da React in `src/assets/`.

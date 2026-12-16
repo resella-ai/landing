@@ -10,5 +10,23 @@
       "source": "/elimina-account/",
       "destination": "/elimina-account/index.html"
     }
+  ],
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:page/index.html",
+      "destination": "/:page/",
+      "permanent": true
+    },
+    {
+      "source": "/novita/:page/index.html",
+      "destination": "/novita/:page/",
+      "permanent": true
+    }
   ]
 }
