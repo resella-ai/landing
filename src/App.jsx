@@ -1,9 +1,10 @@
 import HeroOpening from "./OpeningLab.jsx";
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import brandWordmark from "./assets/resella-wordmark.png";
+import headerLogo from "./assets/resella-wordmark-web.png";
 import marketVinted from "./assets/reference/market-vinted.svg";
 import marketDepop from "./assets/reference/market-depop.webp";
 import marketEbay from "./assets/reference/market-ebay.webp";
@@ -204,7 +205,7 @@ function Header() {
     <header className={`site-header${isScrolled ? " is-scrolled" : ""}`} id="inizio">
       <div className="header-row frame">
         <a className="brand" href={isHomePage ? "#inizio" : "/"} aria-label="Resella, torna all'inizio">
-          <img className="brand-logo" src={brandWordmark} alt="" />
+          <img className="brand-logo" src={headerLogo} width="320" height="107" alt="" />
         </a>
         <nav aria-label="Navigazione principale">
           <a href={isHomePage ? "#risultati" : "/#risultati"}>Risultati</a>
@@ -218,14 +219,67 @@ function Header() {
   );
 }
 
+function HeadlineWords({ text }) {
+  return text.split(" ").map((word, i) => (
+    <Fragment key={i}>{i > 0 && " "}<span className="kinetic-word">{word}</span></Fragment>
+  ));
+}
+
+function HeroMedia({ ready }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ready) return;
+    const video = ref.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    function reveal() {
+      if (!video.paused) video.classList.add("has-frame");
+    }
+    function sync() {
+      if (motion.matches) {
+        video.pause();
+        return;
+      }
+      video.muted = true;
+      video.play().then(() => {
+        if (video.paused) return;
+        if (video.requestVideoFrameCallback) frame = video.requestVideoFrameCallback(reveal);
+        else reveal();
+      }).catch(() => {}); // The still remains visible if autoplay is blocked.
+    }
+    sync();
+    motion.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      if (frame != null) video.cancelVideoFrameCallback(frame);
+      video.pause();
+    };
+  }, [ready]);
+
+  return <div className="hero-panel" aria-hidden="true">
+    <div className="hero-media">
+      <picture>
+        <source media="(max-width: 760px)" srcSet="/hero-mobile.webp" />
+        <img src="/hero-poster.webp" fetchPriority="high" alt="" />
+      </picture>
+      <video ref={ref} muted loop playsInline preload="auto" tabIndex={-1}>
+        <source media="(max-width: 760px)" src="/hero-mobile.mp4" type="video/mp4" />
+        <source src="/hero-loop.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>;
+}
+
 function Hero() {
+  const [ready, setReady] = useState(false);
   return (
+    <>
     <section className="hero reference-section" aria-labelledby="hero-title">
       <div className="frame hero-frame">
         <div className="hero-copy-frame">
           <div className="hero-copy">
             <h1 id="hero-title">
-              Resella. Meno tempo a preparare, <em>più tempo per vendere.</em>
+              <HeadlineWords text="Resella. Meno tempo a preparare," />{" "}<em><HeadlineWords text="più tempo per vendere." /></em>
             </h1>
             <div className="hero-actions">
               <a className="action hero-cta" href={appEntryUrl}>
@@ -239,6 +293,9 @@ function Hero() {
         </div>
       </div>
     </section>
+    <HeroOpening setReady={setReady} />
+    <HeroMedia ready={ready} />
+    </>
   );
 }
 
@@ -265,23 +322,42 @@ function CheckMark() {
   return <span className="problem-check" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="m4.5 10.2 3.4 3.4 7.6-7.3" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg></span>;
 }
 
-function ProblemSection() {
-  const videoRef = useRef(null);
-
+// Leave the network and decoder free for the hero until the next clip is near.
+function useSectionVideo() {
+  const ref = useRef(null);
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPlayback = () => {
-      const video = videoRef.current;
-      if (!video) return;
-      video.autoplay = !preference.matches;
-      if (preference.matches) video.pause();
-      else video.play().catch(() => {});
+    const video = ref.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let near = false;
+    function sync() {
+      if (!near || motion.matches) {
+        video.pause();
+        return;
+      }
+      video.muted = true;
+      video.play().catch(() => {});
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (near && !video.hasAttribute("src")) {
+        video.preload = "auto";
+        video.src = video.dataset.src;
+      }
+      sync();
+    }, { rootMargin: "200px 0px" });
+    observer.observe(video);
+    motion.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", sync);
+      video.pause();
     };
-
-    syncPlayback();
-    preference.addEventListener("change", syncPlayback);
-    return () => preference.removeEventListener("change", syncPlayback);
   }, []);
+  return ref;
+}
+
+function ProblemSection() {
+  const videoRef = useSectionVideo();
 
   return (
     <section className="problem-section reference-section" id="come-funziona" aria-labelledby="problem-title">
@@ -298,7 +374,7 @@ function ProblemSection() {
 
         <div className="problem-cards">
           <article className="problem-card problem-card--friction reveal">
-            <video ref={videoRef} className="problem-card-video" src="/problem-listing-loop.mp4" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
+            <video ref={videoRef} className="problem-card-video" data-src="/problem-listing-loop.mp4" muted loop playsInline preload="none" aria-hidden="true" />
             <div className="problem-card-shade" aria-hidden="true" />
             <div className="problem-card-copy">
               <span className="problem-card-tag problem-card-tag--outline">Senza Resella</span>
@@ -426,6 +502,7 @@ function FoldColumn({ title, features, side }) {
 }
 
 function DepopFoldSection() {
+  const videoRef = useSectionVideo();
   return (
     <section className="fold-section reference-section" id="depop-fold" aria-labelledby="fold-title">
       <div className="frame fold-frame">
@@ -442,12 +519,12 @@ function DepopFoldSection() {
             <div className="fold-video-frame reveal">
               <video
                 className="fold-video"
-                src="/depop-fold-loop.mp4"
-                autoPlay
+                ref={videoRef}
+                data-src="/depop-fold-loop.mp4"
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
                 aria-hidden="true"
                 tabIndex={-1}
               />
@@ -613,7 +690,7 @@ function Footer() {
           <div className="site-footer-main">
             <div className="site-footer-brand">
               <a href="#inizio" aria-label="Resella, torna all'inizio">
-                <img src={brandWordmark} alt="Resella" />
+                <img src={headerLogo} loading="lazy" alt="Resella" />
               </a>
               <p>Trasforma le tue foto in immagini e descrizioni professionali, pronte per i tuoi annunci.</p>
               <div className="site-footer-socials">
@@ -685,7 +762,7 @@ function Footer() {
             <ServiceStatusBadge />
           </div>
         </div>
-        <img className="site-footer-watermark" src={brandWordmark} alt="" aria-hidden="true" />
+        <img className="site-footer-watermark" loading="lazy" src={brandWordmark} alt="" aria-hidden="true" />
       </div>
     </footer>
   );
@@ -759,8 +836,6 @@ function AboutResellaPage() {
     <Header />
     <main id="contenuto">
       <Hero />
-      <HeroOpening />
-      <div className="hero-panel" aria-hidden="true"><video src="/hero-loop.mp4" autoPlay muted loop playsInline preload="auto" tabIndex={-1} /></div>
       <ProblemSection />
       <Markets />
       <Gallery />

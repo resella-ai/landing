@@ -134,9 +134,9 @@ function pullBack(tl, title, panel, layer, introY) {
   const at = introY == null ? .86 : 1.04;
   tl.from(title.closest(".hero-copy-frame"), {
       scale: Math.max(1, scale), y: introY ?? (mobile ? 29 : 48), ...move
-    }, at)
-    .from(layer, { scale: 1.32, ...move }, at)
-    .fromTo(panel, { "--camera-scale": introY == null ? 1.16 : 1.24, "--camera-offset": introY == null ? (mobile ? "43px" : "64px") : "14px" },
+    }, at);
+  if (!mobile || introY == null) tl.from(layer, { scale: 1.32, ...move }, at);
+  tl.fromTo(panel, { "--camera-scale": introY == null ? 1.16 : 1.24, "--camera-offset": introY == null ? (mobile ? "43px" : "64px") : "14px" },
       { "--camera-scale": 1, "--camera-offset": "0px", duration: 1.42, ease: "power2.inOut" }, at + .25);
 }
 
@@ -144,10 +144,8 @@ function pullBack(tl, title, panel, layer, introY) {
 // Measure the final line breaks once, then move the whole phrase as a unit.
 // Keep the first word centered without reflow as Manrope goes from bold to medium.
 function typeHeadline(tl, title) {
-  const { words } = SplitText.create(title, {
-    type: "words", tag: "span", wordsClass: "kinetic-word", aria: "auto"
-  });
-  const [lead, ...rest] = words;
+  // Keep the prerendered words in place, including after GSAP cleanup.
+  const [lead, ...rest] = title.querySelectorAll(".kinetic-word");
   const box = title.getBoundingClientRect();
   const first = lead.getBoundingClientRect();
   const x = box.left + box.width / 2 - first.left - first.width / 2;
@@ -194,13 +192,18 @@ function liquid(tl, { layer, header, title, actions, panel, cut }) {
   revealVideo(tl, panel, actions, cut);
   if (cut === "B") pullBack(tl, title, panel, layer);
   const [violet, blue, blush] = layer.children;
-  tl.fromTo(violet, { xPercent: -25, yPercent: -5, rotation: -22 },
-    { xPercent: 48, yPercent: 4, rotation: 17, duration: 2.92, ease: "sine.inOut" }, 0)
-    .fromTo(blue, { xPercent: -18, yPercent: 8 },
-      { xPercent: 42, yPercent: -16, duration: 2.64, ease: "sine.inOut" }, 0)
-    .fromTo(blush, { xPercent: -20, yPercent: -6, scale: .9 },
-      { xPercent: 36, yPercent: 9, scale: 1.24, duration: 2.82, ease: "sine.inOut" }, 0)
-    .to(layer, { opacity: 0, duration: 1.6, ease: "sine.inOut" }, 1.32)
+  if (cut === "E" && matchMedia("(max-width: 760px)").matches) {
+    // One composited gradient on phones, starting at its prerendered position.
+    tl.to(violet, { xPercent: 19, yPercent: -4, duration: 2.92, ease: "sine.inOut" }, 0);
+  } else {
+    tl.fromTo(violet, { xPercent: -25, yPercent: -5, rotation: -22 },
+      { xPercent: 48, yPercent: 4, rotation: 17, duration: 2.92, ease: "sine.inOut" }, 0)
+      .fromTo(blue, { xPercent: -18, yPercent: 8 },
+        { xPercent: 42, yPercent: -16, duration: 2.64, ease: "sine.inOut" }, 0)
+      .fromTo(blush, { xPercent: -20, yPercent: -6, scale: .9 },
+        { xPercent: 36, yPercent: 9, scale: 1.24, duration: 2.82, ease: "sine.inOut" }, 0);
+  }
+  tl.to(layer, { opacity: 0, duration: 1.6, ease: "sine.inOut" }, 1.32)
     .from(title.querySelector("em"), { color: "#4732bc", duration: 1.18, ease: "sine.inOut" }, .52);
   if (cut === "D" || cut === "E") {
     textFirst(tl, title, layer, panel, actions, header, cut);
@@ -282,7 +285,7 @@ function playOpening(index, layer, finish, cut) {
     .from(actions, { y: 24, opacity: 0, duration: .65 }, start + .33);
 }
 
-export default function HeroOpening() {
+export default function HeroOpening({ setReady }) {
   const [mode, setMode] = useState(readMode);
   const [run, replay] = useState(0);
   const [closed, close] = useState(false);
@@ -307,6 +310,7 @@ export default function HeroOpening() {
       layer.style.visibility = "hidden";
       layer.querySelector("svg")?.pauseAnimations();
       layer.querySelector("video")?.pause();
+      setReady(true);
     }
     // If hydration took too long, keep the already visible page in place.
     const queued = document.documentElement.hasAttribute("data-intro-pending");
@@ -343,9 +347,9 @@ export default function HeroOpening() {
       layer.dataset.pending = "";
       layer.style.visibility = "visible";
       const text = document.querySelector("#hero-title").textContent;
-      const fonts = [500, 600, 700].map(w => document.fonts.load(w + ' 40px "Manrope Local"', text));
-      timer = setTimeout(finish, 1000);
-      Promise.all(fonts).then(faces => faces.every(list => list.length) ? start() : finish(), finish);
+      timer = setTimeout(finish, 900);
+      document.fonts.load('700 40px "Manrope Local"', text)
+        .then(faces => faces.length ? start() : finish(), finish);
     } else if (index === 0 || index === 2) {
       // Hold the first frame while the logo and the headline metrics settle.
       layer.dataset.pending = "";
@@ -358,7 +362,7 @@ export default function HeroOpening() {
       start();
     }
     return finish;
-  }, [index, run, cut]);
+  }, [index, run, cut, setReady]);
 
   function choose(i) {
     const url = new URL(location.href);

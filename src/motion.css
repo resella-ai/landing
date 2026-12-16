@@ -210,7 +210,41 @@ main:has(.intro-stage[data-cut="E"][data-pending]) > :not(.intro-stage),
   font-weight: 200 800;
   font-display: swap;
 }
-main:has(.intro-stage[data-cut="E"]) #hero-title {
-  font-family: "Manrope Local", var(--font-display);
+html.home {
+  --font-display: "Manrope Local", sans-serif;
+  font-family: var(--font-display);
 }
 #hero-title .kinetic-word { white-space: nowrap; }
+
+.hero-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+.hero-media img, .hero-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-media video {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.hero-media video.has-frame { opacity: 1; }
+
+@media (max-width: 760px) {
+  .intro-stage[data-cut="E"] { mask-image: none; }
+  .intro-stage[data-cut="E"] .light-violet {
+    inset: -10% -15%;
+    background:
+      radial-gradient(ellipse 42% 32% at 32% 57%, #ffb2db95, transparent 90%),
+      radial-gradient(ellipse 48% 38% at 64% 45%, #92cdff9c, transparent 92%),
+      radial-gradient(ellipse 56% 55% at 17% 36%, #8763ff80, transparent 90%);
+  }
+  .intro-stage[data-cut="E"] :is(.light-blue, .light-blush) { display: none; }
+  .intro-stage[data-playing] .light-violet { will-change: transform; }
+  .intro-stage[data-playing] ~ .hero-panel { will-change: clip-path; }
+}
